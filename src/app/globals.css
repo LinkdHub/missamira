@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-ibm-plex), "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: var(--font-alexandria), "Alexandria", system-ui, sans-serif;
+
+  /* Light Surfaces */
+  --color-lavender-bg: #D8D3E6;
+  --color-lavender-soft: #EEEAF5;
+  --color-lavender-card: #FAF9FD;
+  --color-lavender-sec: #E7E3F2;
+
+  /* Dark Navy / Purple */
+  --color-navy-deep: #2B2D5C;
+  --color-navy-mid: #35386E;
+  --color-navy-muted: #484A7A;
+
+  /* Accent Orange */
+  --color-orange-accent: #FF8A1F;
+  --color-orange-soft: #FFEAD6;
+  --color-orange-dark: #A34800;
+  --color-orange-darker: #964000;
+
+  /* WhatsApp / Success Green */
+  --color-wa-green: #27734D;
+  --color-wa-soft: #E3F3EA;
+
+  /* Light Text on Dark */
+  --color-ink-light: #F7F6FC;
+  --color-ink-soft: #C5C2DF;
+  --color-ink-muted: #9C9EC4;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #D8D3E6;
+    color: #2B2D5C;
+  }
+
+  body {
+    font-family: var(--font-ibm-plex), "IBM Plex Sans Arabic", system-ui, sans-serif;
+    background-color: #D8D3E6;
+    color: #2B2D5C;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-alexandria), "Alexandria", system-ui, sans-serif;
+  }
+}

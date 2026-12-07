@@ -1,1 +1,40 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js & build outputs
+.next/
+out/
+build/
+dist/
+
+# TypeScript & Next.js generated
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment variables
+.env
+.env*.local
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Testing
+coverage/
+
+# Deployment
+.vercel
+
+# OS & misc
+.DS_Store
+Thumbs.db
+*.pem
+
+# Project / Workspace specific
 .mcp-work/
+.notebook/
+supabase/
