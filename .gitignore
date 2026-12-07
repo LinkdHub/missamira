@@ -38,3 +38,6 @@ Thumbs.db
 .mcp-work/
 .notebook/
 supabase/
+
+.vercel
+.env*
