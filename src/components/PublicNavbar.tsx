@@ -19,7 +19,7 @@ export function PublicNavbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#C5C2DF]/60 bg-[#FAF9FD]">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <BrandLogo />
+        <BrandLogo priority />
 
         {/* Desktop Links */}
         <nav className="hidden md:flex items-center gap-5">
@@ -46,6 +46,7 @@ export function PublicNavbar() {
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
             aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}
             className="flex md:hidden h-10 w-10 items-center justify-center rounded-xl bg-[#EEEAF5] text-[#2B2D5C] hover:bg-[#D8D3E6] transition-colors"
           >

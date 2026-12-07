@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { getSiteUrl, SITE_CONFIG } from "@/lib/site";
 import "./globals.css";
 
 const alexandria = Alexandria({
@@ -16,12 +17,65 @@ const ibmPlex = IBM_Plex_Sans_Arabic({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#2B2D5C",
+  colorScheme: "light",
+};
+
 export const metadata: Metadata = {
-  title: "ميس أميرة | تكنولوجيا وذكاء اصطناعي",
-  description:
-    "مع ميس أميرة، هنتعلم التكنولوجيا والذكاء الاصطناعي بطريقة مبسطة وممتعة للصف السادس الابتدائي والصف الثالث الإعدادي.",
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: SITE_CONFIG.defaultTitle,
+    template: `%s | ${SITE_CONFIG.name}`,
+  },
+  description: SITE_CONFIG.description,
+  keywords: [...SITE_CONFIG.keywords],
+  applicationName: SITE_CONFIG.name,
+  authors: [{ name: SITE_CONFIG.name }],
+  creator: SITE_CONFIG.name,
+  publisher: SITE_CONFIG.name,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: SITE_CONFIG.locale,
+    url: "/",
+    siteName: SITE_CONFIG.name,
+    title: SITE_CONFIG.defaultTitle,
+    description: SITE_CONFIG.description,
+    images: [
+      {
+        url: SITE_CONFIG.ogImage,
+        width: 1200,
+        height: 630,
+        alt: SITE_CONFIG.ogImageAlt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_CONFIG.defaultTitle,
+    description: SITE_CONFIG.description,
+    images: [SITE_CONFIG.ogImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/images/logo.png", type: "image/png" },
+    ],
+    apple: "/images/logo.png",
   },
 };
 

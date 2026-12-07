@@ -5,12 +5,14 @@ interface BrandLogoProps {
   href?: string;
   subtitle?: string;
   dark?: boolean;
+  priority?: boolean;
 }
 
 export function BrandLogo({
   href = "/",
   subtitle = "تكنولوجيا · ذكاء اصطناعي",
   dark = false,
+  priority = false,
 }: BrandLogoProps) {
   return (
     <Link href={href} className="inline-flex items-center gap-2.5 group">
@@ -21,7 +23,7 @@ export function BrandLogo({
           fill
           sizes="40px"
           className="object-cover"
-          priority
+          priority={priority}
         />
       </div>
       <div className="flex flex-col leading-tight">

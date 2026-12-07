@@ -18,7 +18,12 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { getActivePackages } from "@/lib/packages";
-import { buildRegistrationInquiryLink } from "@/lib/whatsapp";
+import { buildFaqItems } from "@/lib/faq";
+import { getSiteUrl, SITE_CONFIG } from "@/lib/site";
+import {
+  buildRegistrationInquiryLink,
+  MISS_AMIRA_WHATSAPP,
+} from "@/lib/whatsapp";
 import { toArabicDigits } from "@/lib/format";
 
 export const revalidate = 60;
@@ -86,13 +91,83 @@ const WHY_POINTS = [
 
 export default async function HomePage() {
   const packages = await getActivePackages();
+  const siteUrl = getSiteUrl();
+  const faqItems = buildFaqItems(packages);
   const heroGradesLabel =
     packages.length > 0
       ? `مجموعات ${packages.map((p) => p.name).join(" و")} — حصص أسبوعية منتظمة`
       : "مجموعات دراسية — حصص أسبوعية منتظمة";
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": `${siteUrl}/#organization`,
+        name: SITE_CONFIG.name,
+        url: siteUrl,
+        description: SITE_CONFIG.description,
+        logo: `${siteUrl}/images/logo.png`,
+        image: `${siteUrl}${SITE_CONFIG.ogImage}`,
+        telephone: `+${MISS_AMIRA_WHATSAPP}`,
+        areaServed: "Egypt",
+        availableLanguage: ["Arabic"],
+      },
+      {
+        "@type": "Person",
+        "@id": `${siteUrl}/#teacher`,
+        name: "ميس أميرة",
+        jobTitle: "مُدرّسة تكنولوجيا وذكاء اصطناعي",
+        image: `${siteUrl}/images/portfolio-image-one.png`,
+        worksFor: { "@id": `${siteUrl}/#organization` },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${siteUrl}/#faq`,
+        mainEntity: faqItems.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
+      },
+      ...(packages.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              "@id": `${siteUrl}/#courses`,
+              name: "باقات الصفوف الدراسية - ميس أميرة",
+              itemListElement: packages.map((pkg, idx) => ({
+                "@type": "ListItem",
+                position: idx + 1,
+                item: {
+                  "@type": "Course",
+                  name: `${pkg.name} — تكنولوجيا وذكاء اصطناعي`,
+                  description: pkg.features.join(" · "),
+                  provider: { "@id": `${siteUrl}/#organization` },
+                  offers: {
+                    "@type": "Offer",
+                    price: pkg.monthly_price,
+                    priceCurrency: "EGP",
+                    availability: "https://schema.org/InStock",
+                    url: `${siteUrl}/register?package=${pkg.id}`,
+                  },
+                },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#D8D3E6] text-[#2B2D5C]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <PublicNavbar />
 
       <main className="flex-1">
@@ -181,6 +256,8 @@ export default async function HomePage() {
                       alt="ميس أميرة - مُدرّسة تكنولوجيا وذكاء اصطناعي"
                       fill
                       priority
+                      fetchPriority="high"
+                      quality={85}
                       sizes="(max-width: 768px) 360px, 420px"
                       className="object-cover"
                     />
@@ -192,7 +269,7 @@ export default async function HomePage() {
         </section>
 
         {/* 2. ABOUT MISS AMIRA */}
-        <section id="about" className="bg-[#EEEAF5] px-4 py-12">
+        <section id="about" className="cv-auto bg-[#EEEAF5] px-4 py-12">
           <div className="mx-auto max-w-5xl grid gap-8 md:grid-cols-12 md:items-center">
             <div className="md:col-span-5 order-2 md:order-1">
               <div className="relative mx-auto max-w-sm overflow-hidden rounded-3xl bg-[#FAF9FD] p-2 shadow-lg border border-[#C5C2DF]">
@@ -201,6 +278,7 @@ export default async function HomePage() {
                     src="/images/portfolio-image-two.png"
                     alt="ميس أميرة أثناء الشرح"
                     fill
+                    quality={80}
                     sizes="(max-width: 768px) 360px, 400px"
                     className="object-cover"
                   />
@@ -241,7 +319,7 @@ export default async function HomePage() {
         </section>
 
         {/* 3. STUDENT JOURNEY */}
-        <section id="journey" className="bg-[#FAF9FD] px-4 py-12">
+        <section id="journey" className="cv-auto bg-[#FAF9FD] px-4 py-12">
           <div className="mx-auto max-w-5xl space-y-8">
             <div className="text-center space-y-2">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#2B2D5C]">
@@ -309,7 +387,7 @@ export default async function HomePage() {
         </section>
 
         {/* 4. SERVICES / FEATURES GRID */}
-        <section id="services" className="bg-[#E7E3F2] px-4 py-12">
+        <section id="services" className="cv-auto bg-[#E7E3F2] px-4 py-12">
           <div className="mx-auto max-w-5xl space-y-6">
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-center text-[#2B2D5C]">
               كل اللي يحتاجه الطالب في مكان واحد
@@ -333,7 +411,7 @@ export default async function HomePage() {
         </section>
 
         {/* 5. GRADE PACKAGES */}
-        <section id="pricing" className="bg-[#FAF9FD] px-4 py-12">
+        <section id="pricing" className="cv-auto bg-[#FAF9FD] px-4 py-12">
           <div className="mx-auto max-w-5xl space-y-6">
             <div className="text-center space-y-2">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#2B2D5C]">
@@ -441,7 +519,7 @@ export default async function HomePage() {
         </section>
 
         {/* 6. WHY MISS AMIRA (DARK SECTION) */}
-        <section className="bg-[#35386E] text-[#F7F6FC] px-4 py-12">
+        <section className="cv-auto bg-[#35386E] text-[#F7F6FC] px-4 py-12">
           <div className="mx-auto max-w-5xl space-y-6">
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-center">
               ليه تختار ميس أميرة؟
@@ -463,7 +541,7 @@ export default async function HomePage() {
         </section>
 
         {/* 7. FAQ ACCORDION */}
-        <section id="faq" className="bg-[#EEEAF5] px-4 py-12">
+        <section id="faq" className="cv-auto bg-[#EEEAF5] px-4 py-12">
           <div className="mx-auto max-w-3xl space-y-6">
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-center text-[#2B2D5C]">
               الأسئلة الشائعة

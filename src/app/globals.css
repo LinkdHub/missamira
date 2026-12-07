@@ -49,3 +49,8 @@
     font-family: var(--font-alexandria), "Alexandria", system-ui, sans-serif;
   }
 }
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}

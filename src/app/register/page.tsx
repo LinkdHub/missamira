@@ -1,10 +1,45 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { RegisterForm } from "@/components/RegisterForm";
 import { getActivePackages } from "@/lib/packages";
+import { SITE_CONFIG } from "@/lib/site";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: "تسجيل طالب جديد",
+  description:
+    "احجز مكان ابنك الآن في مجموعات ميس أميرة لتعلّم التكنولوجيا والذكاء الاصطناعي. املأ استمارة التسجيل وسيتم تأكيد الحجز عبر واتساب خلال ٢٤ ساعة.",
+  alternates: {
+    canonical: "/register",
+  },
+  openGraph: {
+    type: "website",
+    locale: SITE_CONFIG.locale,
+    url: "/register",
+    siteName: SITE_CONFIG.name,
+    title: "تسجيل طالب جديد | ميس أميرة",
+    description:
+      "احجز مكان ابنك الآن في مجموعات ميس أميرة لتعلّم التكنولوجيا والذكاء الاصطناعي، مع تأكيد الحجز عبر واتساب خلال ٢٤ ساعة.",
+    images: [
+      {
+        url: SITE_CONFIG.ogImage,
+        width: 1200,
+        height: 630,
+        alt: SITE_CONFIG.ogImageAlt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "تسجيل طالب جديد | ميس أميرة",
+    description:
+      "احجز مكان ابنك الآن في مجموعات ميس أميرة لتعلّم التكنولوجيا والذكاء الاصطناعي.",
+    images: [SITE_CONFIG.ogImage],
+  },
+};
 
 export default async function RegisterPage({
   searchParams,
