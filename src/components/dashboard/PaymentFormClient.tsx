@@ -61,9 +61,13 @@ export function PaymentFormClient({
       setError("يرجى اختيار الطالب.");
       return;
     }
-    const numAmount = Number(amount);
-    if (Number.isNaN(numAmount) || numAmount < 0) {
+    const numAmount = Math.round(Number(amount));
+    if (!Number.isFinite(numAmount) || numAmount < 0 || numAmount > 100000) {
       setError("يرجى إدخال مبلغ صحيح.");
+      return;
+    }
+    if (!/^\d{4}-\d{2}$/.test(billingMonth)) {
+      setError("صيغة الشهر غير صحيحة.");
       return;
     }
 

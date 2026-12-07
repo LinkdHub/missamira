@@ -1,6 +1,7 @@
 import { DashboardShell } from "@/components/DashboardShell";
 import { RequestsClient } from "@/components/dashboard/RequestsClient";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import type {
   GroupRow,
   PackageRow,
@@ -14,24 +15,35 @@ export default async function DashboardRequestsPage() {
   let packages: PackageRow[] = [];
   let groupsWithCounts: (GroupRow & { student_count: number })[] = [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const [{ data: reqs }, { data: pkgs }, { data: grps }, { data: studs }] =
-      await Promise.all([
-        supabase
-          .from("registration_requests")
-          .select("*")
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("packages")
-          .select("*")
-          .order("sort_order", { ascending: true }),
-        supabase.from("groups").select("*").eq("is_active", true),
-        supabase
-          .from("students")
-          .select("group_id")
-          .eq("is_active", true),
-      ]);
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
+    const [
+      { data: { user } },
+      { data: reqs },
+      { data: pkgs },
+      { data: grps },
+      { data: studs },
+    ] = await Promise.all([
+      authPromise,
+      supabase
+        .from("registration_requests")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(150),
+      supabase
+        .from("packages")
+        .select("id, name, monthly_price")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("groups")
+        .select("id, package_id, name, schedule_label, capacity")
+        .eq("is_active", true),
+      supabase
+        .from("students")
+        .select("group_id")
+        .eq("is_active", true),
+    ]);
+    if (!user) redirect("/dashboard/login");
 
     requests = (reqs ?? []) as RegistrationRequestRow[];
     packages = (pkgs ?? []) as PackageRow[];

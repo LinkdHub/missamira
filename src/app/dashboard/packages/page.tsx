@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Plus, Edit3, Info } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { formatEGP, toArabicDigits } from "@/lib/format";
 import type { PackageRow } from "@/types/database";
 
@@ -11,16 +12,19 @@ export default async function DashboardPackagesPage() {
   let packages: (PackageRow & { student_count: number; group_count: number })[] =
     [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const [{ data: pkgs }, { data: studs }, { data: grps }] = await Promise.all([
-      supabase
-        .from("packages")
-        .select("*")
-        .order("sort_order", { ascending: true }),
-      supabase.from("students").select("package_id").eq("is_active", true),
-      supabase.from("groups").select("package_id").eq("is_active", true),
-    ]);
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
+    const [{ data: { user } }, { data: pkgs }, { data: studs }, { data: grps }] =
+      await Promise.all([
+        authPromise,
+        supabase
+          .from("packages")
+          .select("*")
+          .order("sort_order", { ascending: true }),
+        supabase.from("students").select("package_id").eq("is_active", true),
+        supabase.from("groups").select("package_id").eq("is_active", true),
+      ]);
+    if (!user) redirect("/dashboard/login");
 
     const stuCounts = new Map<string, number>();
     for (const s of studs ?? []) {

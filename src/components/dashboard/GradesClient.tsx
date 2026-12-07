@@ -88,10 +88,16 @@ export function GradesClient({
     (a) => a.id === selectedAssessmentId
   );
 
-  const numericScores = groupStudents
-    .map((s) => Number(scores[s.id]))
-    .filter((n) => !Number.isNaN(n) && scores[groupStudents[0]?.id] !== undefined)
-    .filter((_, idx) => scores[groupStudents[idx]?.id]?.trim() !== "");
+  const numericScores = useMemo(
+    () =>
+      groupStudents
+        .map((s) => Number(scores[s.id]))
+        .filter(
+          (n) => !Number.isNaN(n) && scores[groupStudents[0]?.id] !== undefined
+        )
+        .filter((_, idx) => scores[groupStudents[idx]?.id]?.trim() !== ""),
+    [groupStudents, scores]
+  );
 
   const avgScore =
     numericScores.length > 0
@@ -104,8 +110,16 @@ export function GradesClient({
 
   async function handleCreateAssessment(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedGroupId || !newTitle.trim()) return;
-    const maxVal = Number(newMaxScore) || 20;
+    const cleanTitle = newTitle.trim();
+    if (!selectedGroupId || !cleanTitle || cleanTitle.length > 120) {
+      setError("يرجى إدخال اسم التقييم بشكل صحيح.");
+      return;
+    }
+    const maxVal = Math.round(Number(newMaxScore));
+    if (!Number.isFinite(maxVal) || maxVal < 1 || maxVal > 1000) {
+      setError("يرجى إدخال درجة عظمى صحيحة (١ إلى ١٠٠٠).");
+      return;
+    }
 
     setSaving(true);
     setError(null);
@@ -147,14 +161,16 @@ export function GradesClient({
     try {
       const rows = groupStudents
         .filter((s) => scores[s.id]?.trim() !== "")
-        .map((s) => ({
-          assessment_id: selectedAssessmentId,
-          student_id: s.id,
-          score: Math.min(
-            currentAssessment.max_score,
-            Math.max(0, Number(scores[s.id]))
-          ),
-        }));
+        .map((s) => {
+          const parsed = Number(scores[s.id]);
+          return {
+            assessment_id: selectedAssessmentId,
+            student_id: s.id,
+            score: Number.isFinite(parsed)
+              ? Math.min(currentAssessment.max_score, Math.max(0, parsed))
+              : 0,
+          };
+        });
 
       if (rows.length === 0) {
         setError("أدخلي درجة واحدة على الأقل قبل الحفظ.");

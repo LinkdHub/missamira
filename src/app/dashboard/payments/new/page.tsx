@@ -1,6 +1,7 @@
 import { DashboardShell } from "@/components/DashboardShell";
 import { PaymentFormClient } from "@/components/dashboard/PaymentFormClient";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import type { StudentRow } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -13,13 +14,17 @@ export default async function NewPaymentPage({
   const params = await searchParams;
   let students: StudentRow[] = [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("students")
-      .select("*")
-      .eq("is_active", true)
-      .order("full_name", { ascending: true });
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
+    const [{ data: { user } }, { data }] = await Promise.all([
+      authPromise,
+      supabase
+        .from("students")
+        .select("id, full_name, parent_whatsapp, locked_monthly_price")
+        .eq("is_active", true)
+        .order("full_name", { ascending: true }),
+    ]);
+    if (!user) redirect("/dashboard/login");
     students = (data ?? []) as StudentRow[];
   }
 

@@ -3,7 +3,8 @@ import {
   StudentsClient,
   type StudentSummaryItem,
 } from "@/components/dashboard/StudentsClient";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { getCurrentBillingMonth } from "@/lib/format";
 import type { GroupRow, PackageRow } from "@/types/database";
 
@@ -15,26 +16,30 @@ export default async function DashboardStudentsPage() {
   let packages: PackageRow[] = [];
   let groups: GroupRow[] = [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const [{ data: studs }, { data: pkgs }, { data: grps }, { data: att }, { data: pays }] =
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
+    const [{ data: { user } }, { data: studs }, { data: pkgs }, { data: grps }, { data: att }, { data: pays }] =
       await Promise.all([
+        authPromise,
         supabase
           .from("students")
-          .select("*")
+          .select("id, full_name, parent_whatsapp, package_id, group_id")
           .eq("is_active", true)
           .order("full_name", { ascending: true }),
         supabase
           .from("packages")
-          .select("*")
+          .select("id, name")
           .order("sort_order", { ascending: true }),
-        supabase.from("groups").select("*"),
-        supabase.from("attendance").select("student_id, status"),
+        supabase.from("groups").select("id, name, package_id"),
+        supabase
+          .from("student_attendance_stats")
+          .select("student_id, total, present"),
         supabase
           .from("payments")
           .select("student_id")
           .eq("billing_month", billingMonth),
       ]);
+    if (!user) redirect("/dashboard/login");
 
     packages = (pkgs ?? []) as PackageRow[];
     groups = (grps ?? []) as GroupRow[];
@@ -45,10 +50,7 @@ export default async function DashboardStudentsPage() {
 
     const attTotals = new Map<string, { total: number; present: number }>();
     for (const a of att ?? []) {
-      const cur = attTotals.get(a.student_id) ?? { total: 0, present: 0 };
-      cur.total += 1;
-      if (a.status === "present") cur.present += 1;
-      attTotals.set(a.student_id, cur);
+      attTotals.set(a.student_id, { total: a.total, present: a.present });
     }
 
     students = (studs ?? []).map((s) => {

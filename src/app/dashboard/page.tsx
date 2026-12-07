@@ -11,7 +11,8 @@ import {
   Bell,
 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import {
   formatBillingMonthArabic,
   formatDateArabic,
@@ -42,10 +43,11 @@ export default async function DashboardHomePage() {
     student_count: number;
   }[] = [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
 
     const [
+      { data: { user } },
       { data: pkgs },
       { data: grps },
       { count: reqCount },
@@ -53,6 +55,7 @@ export default async function DashboardHomePage() {
       { data: pays },
       { data: att },
     ] = await Promise.all([
+      authPromise,
       supabase.from("packages").select("id, name").eq("is_active", true),
       supabase
         .from("groups")
@@ -78,6 +81,7 @@ export default async function DashboardHomePage() {
           new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)
         ),
     ]);
+    if (!user) redirect("/dashboard/login");
 
     activePackagesCount = pkgs?.length ?? 0;
     activeGroupsCount = grps?.length ?? 0;

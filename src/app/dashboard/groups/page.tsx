@@ -1,6 +1,7 @@
 import { DashboardShell } from "@/components/DashboardShell";
 import { GroupsClient } from "@/components/dashboard/GroupsClient";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import type { GroupRow, PackageRow } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -9,16 +10,22 @@ export default async function DashboardGroupsPage() {
   let groupsWithCounts: (GroupRow & { student_count: number })[] = [];
   let packages: PackageRow[] = [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const [{ data: grps }, { data: pkgs }, { data: studs }] = await Promise.all([
-      supabase.from("groups").select("*").order("created_at", { ascending: true }),
-      supabase
-        .from("packages")
-        .select("*")
-        .order("sort_order", { ascending: true }),
-      supabase.from("students").select("group_id").eq("is_active", true),
-    ]);
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
+    const [{ data: { user } }, { data: grps }, { data: pkgs }, { data: studs }] =
+      await Promise.all([
+        authPromise,
+        supabase
+          .from("groups")
+          .select("id, package_id, name, schedule_label, capacity, is_active")
+          .order("created_at", { ascending: true }),
+        supabase
+          .from("packages")
+          .select("id, name")
+          .order("sort_order", { ascending: true }),
+        supabase.from("students").select("group_id").eq("is_active", true),
+      ]);
+    if (!user) redirect("/dashboard/login");
 
     packages = (pkgs ?? []) as PackageRow[];
     const countMap = new Map<string, number>();

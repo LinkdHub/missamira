@@ -166,7 +166,9 @@ export default async function HomePage() {
     <div className="min-h-screen flex flex-col bg-[#D8D3E6] text-[#2B2D5C]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <PublicNavbar />
 

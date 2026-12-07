@@ -1,6 +1,7 @@
 import { DashboardShell } from "@/components/DashboardShell";
 import { AttendanceClient } from "@/components/dashboard/AttendanceClient";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { getTodayISO } from "@/lib/format";
 import type {
   AttendanceRow,
@@ -24,22 +25,35 @@ export default async function DashboardAttendancePage({
   let students: StudentRow[] = [];
   let attendance: AttendanceRow[] = [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const [{ data: grps }, { data: pkgs }, { data: studs }, { data: att }] =
-      await Promise.all([
-        supabase.from("groups").select("*").eq("is_active", true),
-        supabase
-          .from("packages")
-          .select("*")
-          .order("sort_order", { ascending: true }),
-        supabase
-          .from("students")
-          .select("*")
-          .eq("is_active", true)
-          .order("full_name", { ascending: true }),
-        supabase.from("attendance").select("*").eq("session_date", today),
-      ]);
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
+    const [
+      { data: { user } },
+      { data: grps },
+      { data: pkgs },
+      { data: studs },
+      { data: att },
+    ] = await Promise.all([
+      authPromise,
+      supabase
+        .from("groups")
+        .select("id, name, schedule_label, package_id")
+        .eq("is_active", true),
+      supabase
+        .from("packages")
+        .select("id, name")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("students")
+        .select("id, full_name, parent_whatsapp, group_id")
+        .eq("is_active", true)
+        .order("full_name", { ascending: true }),
+      supabase
+        .from("attendance")
+        .select("id, student_id, group_id, session_date, status")
+        .eq("session_date", today),
+    ]);
+    if (!user) redirect("/dashboard/login");
 
     groups = (grps ?? []) as GroupRow[];
     packages = (pkgs ?? []) as PackageRow[];

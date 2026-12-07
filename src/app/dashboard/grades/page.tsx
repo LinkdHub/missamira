@@ -1,6 +1,7 @@
 import { DashboardShell } from "@/components/DashboardShell";
 import { GradesClient } from "@/components/dashboard/GradesClient";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import type {
   AssessmentRow,
   GradeRow,
@@ -18,37 +19,50 @@ export default async function DashboardGradesPage() {
   let assessments: AssessmentRow[] = [];
   let grades: GradeRow[] = [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
     const [
+      { data: { user } },
       { data: grps },
       { data: pkgs },
       { data: studs },
       { data: ass },
-      { data: grd },
     ] = await Promise.all([
-      supabase.from("groups").select("*").eq("is_active", true),
+      authPromise,
+      supabase
+        .from("groups")
+        .select("id, name, package_id")
+        .eq("is_active", true),
       supabase
         .from("packages")
-        .select("*")
+        .select("id, name")
         .order("sort_order", { ascending: true }),
       supabase
         .from("students")
-        .select("*")
+        .select("id, full_name, parent_whatsapp, group_id")
         .eq("is_active", true)
         .order("full_name", { ascending: true }),
       supabase
         .from("assessments")
         .select("*")
-        .order("created_at", { ascending: false }),
-      supabase.from("grades").select("*"),
+        .order("created_at", { ascending: false })
+        .limit(150),
     ]);
+    if (!user) redirect("/dashboard/login");
 
     groups = (grps ?? []) as GroupRow[];
     packages = (pkgs ?? []) as PackageRow[];
     students = (studs ?? []) as StudentRow[];
     assessments = (ass ?? []) as AssessmentRow[];
-    grades = (grd ?? []) as GradeRow[];
+
+    const assessmentIds = assessments.map((a) => a.id);
+    if (assessmentIds.length > 0) {
+      const { data: grd } = await supabase
+        .from("grades")
+        .select("id, assessment_id, student_id, score")
+        .in("assessment_id", assessmentIds);
+      grades = (grd ?? []) as GradeRow[];
+    }
   }
 
   return (

@@ -38,22 +38,35 @@ export function PackageFormClient({ initialPackage }: PackageFormClientProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) {
-      setError("يرجى إدخال اسم الباقة / الصف.");
+    const cleanName = name.trim();
+    if (!cleanName || cleanName.length > 100) {
+      setError("يرجى إدخال اسم الباقة / الصف (بحد أقصى ١٠٠ حرف).");
       return;
     }
+    const priceNum = Math.round(Number(monthlyPrice));
+    if (!Number.isFinite(priceNum) || priceNum < 0 || priceNum > 100000) {
+      setError("يرجى إدخال سعر شهري صحيح.");
+      return;
+    }
+    const sessionsNum = Math.round(Number(sessionsPerWeek));
+    if (!Number.isFinite(sessionsNum) || sessionsNum < 1 || sessionsNum > 14) {
+      setError("يرجى إدخال عدد حصص أسبوعية صحيح (١ إلى ١٤).");
+      return;
+    }
+
     setSaving(true);
     setError(null);
 
     const payload = {
-      name: name.trim(),
-      subtitle: subtitle.trim(),
-      monthly_price: Number(monthlyPrice) || 0,
-      sessions_per_week: Math.max(1, Number(sessionsPerWeek) || 3),
+      name: cleanName,
+      subtitle: subtitle.trim().slice(0, 150),
+      monthly_price: priceNum,
+      sessions_per_week: sessionsNum,
       features: featuresText
         .split("\n")
         .map((s) => s.trim())
-        .filter(Boolean),
+        .filter(Boolean)
+        .slice(0, 20),
       is_active: isActive,
     };
 

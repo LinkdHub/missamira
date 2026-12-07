@@ -59,17 +59,28 @@ export function RegisterForm({
     e.preventDefault();
     setError(null);
 
-    if (!selectedPkgId) {
+    if (!selectedPkgId || !packages.some((p) => p.id === selectedPkgId)) {
       setError("يرجى اختيار الصف الدراسي.");
       return;
     }
-    if (studentName.trim().length < 4) {
-      setError("يرجى كتابة اسم الطالب رباعي بشكل صحيح.");
+    const cleanName = studentName.trim();
+    if (cleanName.length < 4 || cleanName.length > 100) {
+      setError("يرجى كتابة اسم الطالب رباعي بشكل صحيح (بحد أقصى ١٠٠ حرف).");
       return;
     }
     const cleanPhone = parentWhatsapp.replace(/\s+/g, "");
     if (!/^01[0125][0-9]{8}$/.test(cleanPhone)) {
       setError("يرجى إدخال رقم واتساب مصري صحيح يبدأ بـ 01 (11 رقماً).");
+      return;
+    }
+    const cleanScore = previousScore.trim();
+    if (cleanScore.length > 50) {
+      setError("الدرجة السابقة يجب ألا تتجاوز ٥٠ حرفاً.");
+      return;
+    }
+    const cleanNotes = notes.trim();
+    if (cleanNotes.length > 500) {
+      setError("الملاحظات يجب ألا تتجاوز ٥٠٠ حرف.");
       return;
     }
     if (!agreed) {
@@ -91,11 +102,11 @@ export function RegisterForm({
       const { error: insertError } = await supabase
         .from("registration_requests")
         .insert({
-          student_name: studentName.trim(),
+          student_name: cleanName,
           parent_whatsapp: cleanPhone,
           package_id: selectedPkgId,
-          previous_score: previousScore.trim() || null,
-          notes: notes.trim() || null,
+          previous_score: cleanScore || null,
+          notes: cleanNotes || null,
           status: "pending",
           assigned_group_id: null,
         });
@@ -228,6 +239,8 @@ export function RegisterForm({
           id="studentName"
           type="text"
           required
+          minLength={4}
+          maxLength={100}
           value={studentName}
           onChange={(e) => setStudentName(e.target.value)}
           placeholder="اسم الطالب رباعي"
@@ -266,6 +279,7 @@ export function RegisterForm({
         <input
           id="previousScore"
           type="text"
+          maxLength={50}
           value={previousScore}
           onChange={(e) => setPreviousScore(e.target.value)}
           placeholder="مثال: ٨٥٪"
@@ -284,6 +298,7 @@ export function RegisterForm({
         <textarea
           id="notes"
           rows={3}
+          maxLength={500}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="مستوى الطالب أو أي ملاحظات إضافية…"

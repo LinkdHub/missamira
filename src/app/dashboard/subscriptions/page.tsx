@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CalendarCheck, Wallet, PlusCircle, MessageCircle } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import {
   formatBillingMonthArabic,
   formatEGP,
@@ -30,18 +31,22 @@ export default async function DashboardSubscriptionsPage() {
     locked_monthly_price: number;
   }[] = [];
 
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
+  const { supabase, authPromise } = await startDashboardAuth();
+  {
     const [
+      { data: { user } },
       { data: studs },
       { data: pkgs },
       { data: grps },
       { data: pays },
       { data: att },
     ] = await Promise.all([
+      authPromise,
       supabase
         .from("students")
-        .select("*")
+        .select(
+          "id, full_name, parent_whatsapp, package_id, group_id, locked_monthly_price"
+        )
         .eq("is_active", true)
         .order("full_name", { ascending: true }),
       supabase.from("packages").select("id, name"),
@@ -58,6 +63,7 @@ export default async function DashboardSubscriptionsPage() {
           new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)
         ),
     ]);
+    if (!user) redirect("/dashboard/login");
 
     const pkgMap = new Map((pkgs ?? []).map((p) => [p.id, p.name]));
     const grpMap = new Map((grps ?? []).map((g) => [g.id, g.name]));

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   MessageCircle,
   Wallet,
@@ -8,7 +8,7 @@ import {
   Award,
 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { startDashboardAuth } from "@/lib/supabase/server";
 import {
   formatBillingMonthArabic,
   formatEGP,
@@ -19,23 +19,32 @@ import { buildWhatsAppLink } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export default async function StudentProfilePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!isSupabaseConfigured()) notFound();
+  if (!UUID_REGEX.test(id)) notFound();
 
-  const supabase = await createClient();
+  const { supabase, authPromise } = await startDashboardAuth();
   const billingMonth = getCurrentBillingMonth();
 
-  const { data: student } = await supabase
-    .from("students")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const [{ data: { user } }, { data: student }] = await Promise.all([
+    authPromise,
+    supabase
+      .from("students")
+      .select(
+        "id, full_name, parent_whatsapp, package_id, group_id, locked_monthly_price"
+      )
+      .eq("id", id)
+      .single(),
+  ]);
 
+  if (!user) redirect("/dashboard/login");
   if (!student) notFound();
 
   const [
@@ -46,11 +55,11 @@ export default async function StudentProfilePage({
     { data: paymentRow },
     { data: groupStudents },
   ] = await Promise.all([
-    supabase.from("packages").select("*").eq("id", student.package_id).single(),
-    supabase.from("groups").select("*").eq("id", student.group_id).single(),
+    supabase.from("packages").select("id, name").eq("id", student.package_id).single(),
+    supabase.from("groups").select("id, name, schedule_label").eq("id", student.group_id).single(),
     supabase
       .from("attendance")
-      .select("*")
+      .select("id, session_date, status")
       .eq("student_id", student.id)
       .order("session_date", { ascending: false })
       .limit(10),
@@ -62,7 +71,7 @@ export default async function StudentProfilePage({
       .limit(8),
     supabase
       .from("payments")
-      .select("*")
+      .select("id")
       .eq("student_id", student.id)
       .eq("billing_month", billingMonth)
       .maybeSingle(),
@@ -117,31 +126,13 @@ export default async function StudentProfilePage({
   let rankLabel = "—";
   if (groupStudents && groupStudents.length > 0 && gradesNormalized.length > 0) {
     const peerIds = groupStudents.map((gs) => gs.id);
-    const { data: peerGrades } = await supabase
-      .from("grades")
-      .select("student_id, score, assessments(max_score)")
+    const { data: peerStats } = await supabase
+      .from("student_grade_stats")
+      .select("student_id, avg_pct")
       .in("student_id", peerIds);
 
-    const peerAvg = new Map<string, number[]>();
-    for (const pg of (peerGrades ?? []) as unknown as {
-      student_id: string;
-      score: number;
-      assessments: { max_score: number } | { max_score: number }[] | null;
-    }[]) {
-      const a = Array.isArray(pg.assessments)
-        ? pg.assessments[0]
-        : pg.assessments;
-      const max = a?.max_score ?? 10;
-      const arr = peerAvg.get(pg.student_id) ?? [];
-      arr.push((Number(pg.score) / max) * 100);
-      peerAvg.set(pg.student_id, arr);
-    }
-
-    const sorted = Array.from(peerAvg.entries())
-      .map(([sid, arr]) => ({
-        sid,
-        avg: arr.reduce((x, y) => x + y, 0) / arr.length,
-      }))
+    const sorted = (peerStats ?? [])
+      .map((s) => ({ sid: s.student_id, avg: Number(s.avg_pct) }))
       .sort((a, b) => b.avg - a.avg);
 
     const idx = sorted.findIndex((x) => x.sid === student.id);

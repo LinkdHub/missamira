@@ -34,8 +34,22 @@ export function GroupsClient({ initialGroups, packages }: GroupsClientProps) {
 
   async function handleAddGroup(e: React.FormEvent) {
     e.preventDefault();
-    if (!newPkgId || !newName.trim() || !newSchedule.trim()) {
-      setError("يرجى ملء جميع الحقول المطلوبة.");
+    const cleanName = newName.trim();
+    const cleanSchedule = newSchedule.trim();
+    if (
+      !newPkgId ||
+      !packages.some((p) => p.id === newPkgId) ||
+      !cleanName ||
+      cleanName.length > 100 ||
+      !cleanSchedule ||
+      cleanSchedule.length > 150
+    ) {
+      setError("يرجى ملء جميع الحقول المطلوبة بشكل صحيح.");
+      return;
+    }
+    const capNum = Math.round(Number(newCapacity));
+    if (!Number.isFinite(capNum) || capNum < 1 || capNum > 200) {
+      setError("يرجى إدخال سعة صحيحة (١ إلى ٢٠٠).");
       return;
     }
 
@@ -47,9 +61,9 @@ export function GroupsClient({ initialGroups, packages }: GroupsClientProps) {
         .from("groups")
         .insert({
           package_id: newPkgId,
-          name: newName.trim(),
-          schedule_label: newSchedule.trim(),
-          capacity: Math.max(1, Number(newCapacity) || 15),
+          name: cleanName,
+          schedule_label: cleanSchedule,
+          capacity: capNum,
           is_active: true,
         })
         .select("*")
