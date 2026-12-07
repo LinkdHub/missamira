@@ -37,7 +37,7 @@ Thumbs.db
 # Project / Workspace specific
 .mcp-work/
 .notebook/
-supabase/
+/supabase/
 
 .vercel
 .env*
