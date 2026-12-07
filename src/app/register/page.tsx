@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { RegisterForm } from "@/components/RegisterForm";
 import { getActivePackages } from "@/lib/packages";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function RegisterPage({
   searchParams,
@@ -17,7 +17,7 @@ export default async function RegisterPage({
   return (
     <div className="min-h-screen bg-[#D8D3E6] text-[#2B2D5C] flex flex-col">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-[#C5C2DF]/60 bg-[#FAF9FD]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#C5C2DF]/60 bg-[#FAF9FD]">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <BrandLogo subtitle="" />

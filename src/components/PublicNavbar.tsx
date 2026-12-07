@@ -17,7 +17,7 @@ export function PublicNavbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#C5C2DF]/60 bg-[#FAF9FD]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#C5C2DF]/60 bg-[#FAF9FD]">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <BrandLogo />
 

@@ -21,7 +21,7 @@ import { getActivePackages } from "@/lib/packages";
 import { buildRegistrationInquiryLink } from "@/lib/whatsapp";
 import { toArabicDigits } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const JOURNEY_STEPS = [
   {

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save, AlertCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { revalidatePackagesCache } from "@/app/actions/revalidate";
 import type { PackageRow } from "@/types/database";
 
 interface PackageFormClientProps {
@@ -79,6 +80,7 @@ export function PackageFormClient({ initialPackage }: PackageFormClientProps) {
         }
       }
 
+      await revalidatePackagesCache();
       router.push("/dashboard/packages");
       router.refresh();
     } catch {

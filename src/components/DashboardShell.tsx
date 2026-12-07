@@ -47,7 +47,7 @@ export function DashboardShell({
   return (
     <div className="min-h-screen bg-[#D8D3E6] text-[#2B2D5C] flex flex-col pb-24 md:pb-8">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-[#C5C2DF]/70 bg-[#FAF9FD]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#C5C2DF]/70 bg-[#FAF9FD]">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <Link
@@ -121,7 +121,7 @@ export function DashboardShell({
       {/* Mobile Persistent Bottom Tabbar */}
       <nav
         aria-label="التنقل السفلي"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#C5C2DF] bg-[#FAF9FD]/95 backdrop-blur-md px-2 py-2"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#C5C2DF] bg-[#FAF9FD] px-2 py-2"
       >
         <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
           {TABS.map((tab) => {
