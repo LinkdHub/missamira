@@ -114,7 +114,7 @@ export function DashboardShell({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-5xl px-4 py-6">
+      <main id="main-content" className="flex-1 mx-auto w-full max-w-5xl px-4 py-6">
         {children}
       </main>
 

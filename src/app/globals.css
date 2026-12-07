@@ -29,28 +29,440 @@
   --color-ink-light: #F7F6FC;
   --color-ink-soft: #C5C2DF;
   --color-ink-muted: #9C9EC4;
+
+  /* Motion design system */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --animate-rise: rise-in 0.7s var(--ease-out-expo) both;
+  --animate-pop: pop-in 0.65s var(--ease-spring) both;
+  --animate-fade: fade-in 0.5s ease-out both;
+  --animate-drawer: drawer-down 0.32s var(--ease-out-expo) both;
+  --animate-float: float-y 6s ease-in-out infinite;
+  --animate-float-slow: float-y 9s ease-in-out -3s infinite;
+  --animate-drift: drift 9s ease-in-out infinite;
+  --animate-sparkle: sparkle-pulse 2.6s ease-in-out infinite;
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-shake: shake-x 0.45s ease-in-out;
+  --animate-check-pop: check-pop 0.55s var(--ease-spring) both;
+  --animate-bounce-soft: bounce-soft 2.2s ease-in-out infinite;
 }
+
+/* ------------------------------------------------------------------ */
+/* Keyframes — transform & opacity only                                */
+/* ------------------------------------------------------------------ */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawer-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate(6px, -10px) rotate(8deg);
+  }
+  66% {
+    transform: translate(-6px, -4px) rotate(-6deg);
+  }
+}
+
+@keyframes sparkle-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes shake-x {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-4px);
+  }
+  40%,
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bounce-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+@keyframes shine-sweep {
+  from {
+    transform: translateX(130%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -16px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--sway, 0px), 640px, 0) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    background-color: #D8D3E6;
-    color: #2B2D5C;
+    background-color: #d8d3e6;
+    color: #2b2d5c;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    font-family: var(--font-ibm-plex), "IBM Plex Sans Arabic", system-ui, sans-serif;
-    background-color: #D8D3E6;
-    color: #2B2D5C;
+    font-family: var(--font-ibm-plex), "IBM Plex Sans Arabic", system-ui,
+      sans-serif;
+    background-color: #d8d3e6;
+    color: #2b2d5c;
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-alexandria), "Alexandria", system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid #ff8a1f;
+    outline-offset: 2px;
   }
 }
 
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 500px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Accessibility                                                       */
+/* ------------------------------------------------------------------ */
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  inset-inline-start: 10px;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 0.75rem;
+  background: #2b2d5c;
+  color: #f7f6fc;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgb(43 45 92 / 0.3);
+  transition: transform 0.25s var(--ease-out-expo, ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll reveal — gated on JS availability + motion preference so      */
+/* content is never hidden for no-JS or reduced-motion users.           */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.65s var(--ease-out-expo),
+      transform 0.65s var(--ease-out-expo);
+  }
+
+  html.js .reveal[data-variant="scale"] {
+    transform: scale(0.92) translateY(14px);
+  }
+
+  html.js .reveal[data-variant="fade"] {
+    transform: none;
+  }
+
+  html.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Interactive primitives                                              */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  /* Satisfying press feedback */
+  .btn-press {
+    transition:
+      transform 0.18s ease,
+      opacity 0.2s ease,
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease,
+      color 0.25s ease;
+  }
+  .btn-press:active {
+    transform: scale(0.96);
+  }
+
+  /* Light sweep across primary CTAs on hover/focus */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: -45% -55%;
+    background: linear-gradient(
+      100deg,
+      transparent 42%,
+      rgb(255 255 255 / 0.5) 50%,
+      transparent 58%
+    );
+    transform: translateX(130%);
+    pointer-events: none;
+  }
+
+  /* Card elevation + lift */
+  .card-lift {
+    transition:
+      transform 0.35s var(--ease-out-expo),
+      box-shadow 0.35s ease,
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 32px -14px rgb(43 45 92 / 0.28);
+    border-color: rgb(255 138 31 / 0.45);
+  }
+  .card-lift-dark:hover {
+    transform: translateY(-5px);
+    border-color: rgb(255 138 31 / 0.55);
+    box-shadow: 0 16px 32px -14px rgb(0 0 0 / 0.4);
+  }
+
+  /* Pointer-driven 3D tilt (JS sets transform; CSS smooths) */
+  .tilt-card {
+    transition: transform 0.16s ease-out;
+    transform-style: preserve-3d;
+  }
+
+  /* Sliding underline for nav links */
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -5px;
+    height: 2px;
+    border-radius: 2px;
+    background: #ff8a1f;
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease-out-expo);
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* Smooth height-free accordion (grid-rows trick: no layout thrash) */
+  .faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s var(--ease-out-expo);
+  }
+  .faq-panel[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  .faq-panel-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .faq-panel .faq-content {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.3s ease 0.06s,
+      transform 0.32s var(--ease-out-expo) 0.06s;
+  }
+  .faq-panel[data-open="true"] .faq-content {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Registration success confetti */
+  .confetti-field {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -16px;
+    left: var(--x);
+    width: var(--s);
+    height: calc(var(--s) * 1.4);
+    border-radius: var(--r, 2px);
+    background: var(--c);
+    opacity: 0;
+    animation: confetti-fall var(--d) cubic-bezier(0.25, 0.6, 0.45, 1)
+      var(--delay) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-shine:hover::after,
+  .btn-shine:focus-visible::after {
+    animation: shine-sweep 0.75s ease;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: content always visible, loops and transitions off.   */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

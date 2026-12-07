@@ -7,7 +7,9 @@ import {
   MessageCircle,
   ArrowLeft,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
+import { ConfettiBurst } from "@/components/motion/ConfettiBurst";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   buildRegistrationConfirmMessage,
@@ -127,11 +129,15 @@ export function RegisterForm({
 
   if (submitted) {
     return (
-      <div className="rounded-3xl bg-[#FAF9FD] p-6 sm:p-8 border border-[#C5C2DF] shadow-md text-center space-y-5">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E3F3EA] text-[#27734D]">
+      <div className="animate-pop relative overflow-hidden rounded-3xl bg-[#FAF9FD] p-6 sm:p-8 border border-[#C5C2DF] shadow-md text-center space-y-5">
+        <ConfettiBurst />
+        <div className="animate-check-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E3F3EA] text-[#27734D]">
           <CheckCircle2 className="h-9 w-9" />
         </div>
-        <div className="space-y-2">
+        <div
+          className="animate-rise space-y-2"
+          style={{ animationDelay: "180ms" }}
+        >
           <h2 className="font-display text-xl font-extrabold text-[#2B2D5C]">
             تم استلام طلب التسجيل بنجاح!
           </h2>
@@ -145,19 +151,22 @@ export function RegisterForm({
             خلال ٢٤ ساعة.
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+        <div
+          className="animate-rise flex flex-col sm:flex-row gap-3 pt-2"
+          style={{ animationDelay: "300ms" }}
+        >
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#27734D] px-5 py-3.5 text-sm font-bold text-[#F7F6FC] hover:opacity-95"
+            className="btn-press flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#27734D] px-5 py-3.5 text-sm font-bold text-[#F7F6FC] hover:opacity-95"
           >
             <MessageCircle className="h-4 w-4" />
             <span>إرسال نسخة عبر واتساب</span>
           </a>
           <Link
             href="/"
-            className="flex-1 flex items-center justify-center rounded-2xl bg-[#EEEAF5] px-5 py-3.5 text-sm font-bold text-[#2B2D5C] hover:bg-[#D8D3E6]"
+            className="btn-press flex-1 flex items-center justify-center rounded-2xl bg-[#EEEAF5] px-5 py-3.5 text-sm font-bold text-[#2B2D5C] hover:bg-[#D8D3E6]"
           >
             العودة للرئيسية
           </Link>
@@ -186,21 +195,24 @@ export function RegisterForm({
                 key={pkg.id}
                 type="button"
                 onClick={() => setSelectedPkgId(pkg.id)}
-                className={`flex items-center justify-between gap-3 rounded-2xl p-4 text-right border-2 transition-all ${
+                className={`btn-press flex items-center justify-between gap-3 rounded-2xl p-4 text-right border-2 transition-all ${
                   active
                     ? "bg-[#FAF9FD] border-[#FF8A1F] shadow-sm"
-                    : "bg-[#EEEAF5] border-transparent hover:border-[#C5C2DF]"
+                    : "bg-[#EEEAF5] border-transparent hover:border-[#C5C2DF] hover:-translate-y-0.5"
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 ${
                       active ? "border-[#FF8A1F]" : "border-[#9C9EC4]"
                     }`}
                   >
-                    {active && (
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#FF8A1F]" />
-                    )}
+                    <span
+                      className={`h-2.5 w-2.5 rounded-full bg-[#FF8A1F] transition-transform duration-200 ${
+                        active ? "scale-100" : "scale-0"
+                      }`}
+                      style={{ transitionTimingFunction: "var(--ease-spring)" }}
+                    />
                   </span>
                   <div>
                     <p className="font-display text-sm font-bold text-[#2B2D5C]">
@@ -244,7 +256,7 @@ export function RegisterForm({
           value={studentName}
           onChange={(e) => setStudentName(e.target.value)}
           placeholder="اسم الطالب رباعي"
-          className="w-full rounded-2xl bg-[#FAF9FD] border border-[#C5C2DF] px-4 py-3 text-sm text-[#2B2D5C] placeholder:text-[#9C9EC4] focus:border-[#FF8A1F] focus:outline-none"
+          className="w-full rounded-2xl bg-[#FAF9FD] border border-[#C5C2DF] px-4 py-3 text-sm text-[#2B2D5C] placeholder:text-[#9C9EC4] transition-all duration-200 hover:border-[#9C9EC4] focus:border-[#FF8A1F] focus:ring-4 focus:ring-[#FF8A1F]/15 focus:outline-none"
         />
       </div>
 
@@ -264,7 +276,7 @@ export function RegisterForm({
           value={parentWhatsapp}
           onChange={(e) => setParentWhatsapp(e.target.value)}
           placeholder="01XXXXXXXXX"
-          className="w-full rounded-2xl bg-[#FAF9FD] border border-[#C5C2DF] px-4 py-3 text-sm text-right text-[#2B2D5C] placeholder:text-[#9C9EC4] focus:border-[#FF8A1F] focus:outline-none"
+          className="w-full rounded-2xl bg-[#FAF9FD] border border-[#C5C2DF] px-4 py-3 text-sm text-right text-[#2B2D5C] placeholder:text-[#9C9EC4] transition-all duration-200 hover:border-[#9C9EC4] focus:border-[#FF8A1F] focus:ring-4 focus:ring-[#FF8A1F]/15 focus:outline-none"
         />
       </div>
 
@@ -283,7 +295,7 @@ export function RegisterForm({
           value={previousScore}
           onChange={(e) => setPreviousScore(e.target.value)}
           placeholder="مثال: ٨٥٪"
-          className="w-full rounded-2xl bg-[#FAF9FD] border border-[#C5C2DF] px-4 py-3 text-sm text-[#2B2D5C] placeholder:text-[#9C9EC4] focus:border-[#FF8A1F] focus:outline-none"
+          className="w-full rounded-2xl bg-[#FAF9FD] border border-[#C5C2DF] px-4 py-3 text-sm text-[#2B2D5C] placeholder:text-[#9C9EC4] transition-all duration-200 hover:border-[#9C9EC4] focus:border-[#FF8A1F] focus:ring-4 focus:ring-[#FF8A1F]/15 focus:outline-none"
         />
       </div>
 
@@ -302,7 +314,7 @@ export function RegisterForm({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="مستوى الطالب أو أي ملاحظات إضافية…"
-          className="w-full rounded-2xl bg-[#FAF9FD] border border-[#C5C2DF] px-4 py-3 text-sm text-[#2B2D5C] placeholder:text-[#9C9EC4] focus:border-[#FF8A1F] focus:outline-none resize-none"
+          className="w-full rounded-2xl bg-[#FAF9FD] border border-[#C5C2DF] px-4 py-3 text-sm text-[#2B2D5C] placeholder:text-[#9C9EC4] transition-all duration-200 hover:border-[#9C9EC4] focus:border-[#FF8A1F] focus:ring-4 focus:ring-[#FF8A1F]/15 focus:outline-none resize-none"
         />
       </div>
 
@@ -331,7 +343,11 @@ export function RegisterForm({
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-2xl bg-red-50 border border-red-200 p-3.5 text-xs text-red-800">
+        <div
+          key={error}
+          role="alert"
+          className="animate-shake flex items-start gap-2.5 rounded-2xl bg-red-50 border border-red-200 p-3.5 text-xs text-red-800"
+        >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -342,17 +358,22 @@ export function RegisterForm({
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF8A1F] px-6 py-3.5 text-sm font-bold text-[#2B2D5C] shadow-md hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
+          aria-busy={submitting}
+          className="group btn-press btn-shine flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF8A1F] px-6 py-3.5 text-sm font-bold text-[#2B2D5C] shadow-md hover:shadow-lg disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
         >
           <span>{submitting ? "جاري إرسال الطلب..." : "تأكيد التسجيل"}</span>
-          <ArrowLeft className="h-4 w-4" />
+          {submitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
+          )}
         </button>
 
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#27734D] px-6 py-3.5 text-sm font-bold text-[#F7F6FC] shadow-sm hover:opacity-95 transition-opacity"
+          className="btn-press flex w-full items-center justify-center gap-2 rounded-2xl bg-[#27734D] px-6 py-3.5 text-sm font-bold text-[#F7F6FC] shadow-sm hover:opacity-95"
         >
           <MessageCircle className="h-4 w-4" />
           <span>أو أكمل التسجيل عبر واتساب</span>

@@ -71,9 +71,9 @@ export default async function RegisterPage({
       </header>
 
       {/* Form Body */}
-      <main className="flex-1 px-4 py-8">
+      <main id="main-content" className="flex-1 px-4 py-8">
         <div className="mx-auto max-w-2xl space-y-6">
-          <div className="space-y-1.5">
+          <div className="animate-rise space-y-1.5">
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#2B2D5C]">
               تسجيل طالب جديد
             </h1>
@@ -82,10 +82,12 @@ export default async function RegisterPage({
             </p>
           </div>
 
-          <RegisterForm
-            packages={packages}
-            initialPackageId={params.package}
-          />
+          <div className="animate-rise" style={{ animationDelay: "120ms" }}>
+            <RegisterForm
+              packages={packages}
+              initialPackageId={params.package}
+            />
+          </div>
         </div>
       </main>
     </div>

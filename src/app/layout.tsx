@@ -88,9 +88,20 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
+      suppressHydrationWarning
       className={`${alexandria.variable} ${ibmPlex.variable}`}
     >
       <body className="min-h-screen bg-[#D8D3E6] text-[#2B2D5C] antialiased selection:bg-[#FF8A1F]/20 selection:text-[#2B2D5C]">
+        {/* Sets html.js before paint so CSS reveal animations only hide
+            content when JS can also reveal it (progressive enhancement). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
+        <a href="#main-content" className="skip-link">
+          تخطى إلى المحتوى
+        </a>
         {children}
       </body>
     </html>

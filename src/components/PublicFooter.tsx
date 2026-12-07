@@ -18,7 +18,7 @@ export function PublicFooter() {
           <div className="space-y-4">
             <BrandLogo dark subtitle="مُدرّسة تكنولوجيا وذكاء اصطناعي" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <div className="flex items-center gap-3 rounded-2xl bg-[#35386E] p-3.5">
+              <div className="card-lift card-lift-dark flex items-center gap-3 rounded-2xl bg-[#35386E] p-3.5 border border-transparent">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#27734D]/25 text-[#6EE7B7]">
                   <Phone className="h-4 w-4" />
                 </div>
@@ -29,7 +29,7 @@ export function PublicFooter() {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-2xl bg-[#35386E] p-3.5">
+              <div className="card-lift card-lift-dark flex items-center gap-3 rounded-2xl bg-[#35386E] p-3.5 border border-transparent">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF8A1F]/20 text-[#FF8A1F]">
                   <MapPin className="h-4 w-4" />
                 </div>
@@ -46,7 +46,7 @@ export function PublicFooter() {
           <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3 md:justify-end">
             <Link
               href="/register"
-              className="flex items-center justify-center rounded-2xl bg-[#FF8A1F] px-6 py-3.5 text-sm font-bold text-[#2B2D5C] shadow-md hover:opacity-95 transition-opacity"
+              className="btn-press btn-shine flex items-center justify-center rounded-2xl bg-[#FF8A1F] px-6 py-3.5 text-sm font-bold text-[#2B2D5C] shadow-md hover:shadow-lg"
             >
               احجز مكانك الآن
             </Link>
@@ -54,7 +54,7 @@ export function PublicFooter() {
               href={buildRegistrationInquiryLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-2xl bg-[#27734D] px-6 py-3.5 text-sm font-bold text-[#F7F6FC] shadow-md hover:opacity-95 transition-opacity"
+              className="btn-press flex items-center justify-center gap-2 rounded-2xl bg-[#27734D] px-6 py-3.5 text-sm font-bold text-[#F7F6FC] shadow-md hover:opacity-95"
             >
               <MessageCircle className="h-4 w-4" />
               <span>تواصل واتساب</span>

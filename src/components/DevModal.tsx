@@ -35,14 +35,14 @@ export function DevModal({ open, onClose }: DevModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#2B2D5C]/70 backdrop-blur-sm p-0 sm:p-4"
+      className="animate-fade fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#2B2D5C]/70 backdrop-blur-sm p-0 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="معلومات المطور زياد حسن"
     >
       <div
-        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#FAF9FD] p-6 shadow-2xl border border-[#E7E3F2] max-h-[90vh] overflow-y-auto"
+        className="animate-pop w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#FAF9FD] p-6 shadow-2xl border border-[#E7E3F2] max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sheet handle (mobile) */}
