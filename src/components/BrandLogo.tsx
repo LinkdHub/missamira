@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 interface BrandLogoProps {
@@ -13,8 +14,15 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return (
     <Link href={href} className="inline-flex items-center gap-2.5 group">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2B2D5C] text-[#FF8A1F] font-display text-lg font-extrabold shadow-sm ring-1 ring-[#FF8A1F]/30 transition-transform group-hover:scale-105">
-        أ
+      <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-[#2B2D5C] shadow-sm ring-1 ring-[#FF8A1F]/30 transition-transform group-hover:scale-105">
+        <Image
+          src="/images/logo.png"
+          alt="شعار ميس أميرة"
+          fill
+          sizes="40px"
+          className="object-cover"
+          priority
+        />
       </div>
       <div className="flex flex-col leading-tight">
         <span

@@ -17,47 +17,11 @@ import {
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { getActivePackages } from "@/lib/packages";
 import { buildRegistrationInquiryLink } from "@/lib/whatsapp";
 import { toArabicDigits } from "@/lib/format";
-import type { PackageRow } from "@/types/database";
 
 export const dynamic = "force-dynamic";
-
-const FALLBACK_PACKAGES: PackageRow[] = [
-  {
-    id: "11111111-1111-4111-8111-111111111101",
-    name: "الصف السادس الابتدائي",
-    subtitle: "تأسيس وبناء الفهم",
-    monthly_price: 350,
-    sessions_per_week: 3,
-    features: [
-      "حصص أسبوعية منتظمة",
-      "شرح ومراجعة",
-      "واجبات ومتابعة",
-      "ملخصات وتقييمات",
-    ],
-    is_active: true,
-    sort_order: 1,
-    created_at: "",
-  },
-  {
-    id: "11111111-1111-4111-8111-111111111102",
-    name: "الصف الثالث الإعدادي",
-    subtitle: "تأهيل شامل ومكثف",
-    monthly_price: 500,
-    sessions_per_week: 3,
-    features: [
-      "حصص أسبوعية منتظمة",
-      "شرح ومراجعة",
-      "واجبات ومتابعة",
-      "ملخصات وتقييمات",
-    ],
-    is_active: true,
-    sort_order: 2,
-    created_at: "",
-  },
-];
 
 const JOURNEY_STEPS = [
   {
@@ -120,24 +84,12 @@ const WHY_POINTS = [
   "متابعة عبر واتساب",
 ];
 
-async function getActivePackages(): Promise<PackageRow[]> {
-  if (!isSupabaseConfigured()) return FALLBACK_PACKAGES;
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("packages")
-      .select("*")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
-    if (error || !data || data.length === 0) return FALLBACK_PACKAGES;
-    return data as PackageRow[];
-  } catch {
-    return FALLBACK_PACKAGES;
-  }
-}
-
 export default async function HomePage() {
   const packages = await getActivePackages();
+  const heroGradesLabel =
+    packages.length > 0
+      ? `مجموعات ${packages.map((p) => p.name).join(" و")} — حصص أسبوعية منتظمة`
+      : "مجموعات دراسية — حصص أسبوعية منتظمة";
 
   return (
     <div className="min-h-screen flex flex-col bg-[#D8D3E6] text-[#2B2D5C]">
@@ -174,7 +126,7 @@ export default async function HomePage() {
                   </div>
                   <div className="text-xs sm:text-sm">
                     <p className="font-bold text-[#2B2D5C]">
-                      مجموعات السادس والثالث الإعدادي — حصص أسبوعية منتظمة
+                      {heroGradesLabel}
                     </p>
                     <p className="text-[#484A7A] mt-0.5">
                       اشتراك شهري — دفع حضوري
@@ -392,82 +344,99 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              {packages.map((pkg, idx) => {
-                const isFeatured = idx === 1;
-                return (
-                  <div
-                    key={pkg.id}
-                    className={`rounded-3xl p-6 flex flex-col justify-between border ${
-                      isFeatured
-                        ? "bg-[#2B2D5C] text-[#F7F6FC] border-[#2B2D5C] shadow-lg"
-                        : "bg-[#EEEAF5] text-[#2B2D5C] border-[#C5C2DF]"
-                    }`}
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="font-display text-lg font-extrabold">
-                            {pkg.name}
-                          </h3>
-                          {pkg.subtitle && (
-                            <p
-                              className={`text-xs mt-0.5 ${
+            {packages.length === 0 ? (
+              <div className="rounded-3xl bg-[#EEEAF5] p-8 text-center border border-[#C5C2DF] space-y-3">
+                <p className="text-sm font-bold text-[#2B2D5C]">
+                  لا توجد باقات متاحة حالياً في قاعدة البيانات.
+                </p>
+                <a
+                  href={buildRegistrationInquiryLink()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#27734D] px-5 py-2.5 text-xs font-bold text-[#F7F6FC] hover:opacity-95 transition-opacity"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>تواصل عبر واتساب للاستفسار</span>
+                </a>
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {packages.map((pkg, idx) => {
+                  const isFeatured = idx === 1;
+                  return (
+                    <div
+                      key={pkg.id}
+                      className={`rounded-3xl p-6 flex flex-col justify-between border ${
+                        isFeatured
+                          ? "bg-[#2B2D5C] text-[#F7F6FC] border-[#2B2D5C] shadow-lg"
+                          : "bg-[#EEEAF5] text-[#2B2D5C] border-[#C5C2DF]"
+                      }`}
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="font-display text-lg font-extrabold">
+                              {pkg.name}
+                            </h3>
+                            {pkg.subtitle && (
+                              <p
+                                className={`text-xs mt-0.5 ${
+                                  isFeatured ? "text-[#C5C2DF]" : "text-[#484A7A]"
+                                }`}
+                              >
+                                {pkg.subtitle}
+                              </p>
+                            )}
+                          </div>
+                          <div className="text-left">
+                            <span className="font-display text-2xl font-extrabold text-[#FF8A1F]">
+                              {toArabicDigits(pkg.monthly_price)}
+                            </span>
+                            <span
+                              className={`block text-[11px] ${
                                 isFeatured ? "text-[#C5C2DF]" : "text-[#484A7A]"
                               }`}
                             >
-                              {pkg.subtitle}
-                            </p>
-                          )}
+                              جنيه / شهرياً
+                            </span>
+                          </div>
                         </div>
-                        <div className="text-left">
-                          <span className="font-display text-2xl font-extrabold text-[#FF8A1F]">
-                            {toArabicDigits(pkg.monthly_price)}
-                          </span>
-                          <span
-                            className={`block text-[11px] ${
-                              isFeatured ? "text-[#C5C2DF]" : "text-[#484A7A]"
-                            }`}
-                          >
-                            جنيه / شهرياً
-                          </span>
-                        </div>
+
+                        <p
+                          className={`text-xs leading-relaxed ${
+                            isFeatured ? "text-[#C5C2DF]" : "text-[#35386E]"
+                          }`}
+                        >
+                          {pkg.features.join(" · ")}
+                        </p>
                       </div>
 
-                      <p
-                        className={`text-xs leading-relaxed ${
-                          isFeatured ? "text-[#C5C2DF]" : "text-[#35386E]"
-                        }`}
-                      >
-                        {pkg.features.join(" · ")}
-                      </p>
+                      <div className="pt-5 flex flex-col sm:flex-row gap-2.5">
+                        <Link
+                          href={`/register?package=${pkg.id}`}
+                          className="flex-1 flex items-center justify-center rounded-2xl bg-[#FF8A1F] px-4 py-3 text-xs sm:text-sm font-bold text-[#2B2D5C] hover:opacity-95 transition-opacity"
+                        >
+                          سجّل في هذا الصف
+                        </Link>
+                        <a
+                          href={buildRegistrationInquiryLink(pkg.name)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold transition-colors ${
+                            isFeatured
+                              ? "bg-[#35386E] text-[#F7F6FC] hover:bg-[#484A7A]"
+                              : "bg-[#FAF9FD] text-[#2B2D5C] border border-[#C5C2DF] hover:bg-[#E7E3F2]"
+                          }`}
+                        >
+                          <MessageCircle className="h-4 w-4 text-[#27734D]" />
+                          <span>اسأل عن المواعيد</span>
+                        </a>
+                      </div>
                     </div>
-
-                    <div className="pt-5 flex flex-col sm:flex-row gap-2.5">
-                      <Link
-                        href={`/register?package=${pkg.id}`}
-                        className="flex-1 flex items-center justify-center rounded-2xl bg-[#FF8A1F] px-4 py-3 text-xs sm:text-sm font-bold text-[#2B2D5C] hover:opacity-95 transition-opacity"
-                      >
-                        سجّل في هذا الصف
-                      </Link>
-                      <a
-                        href={buildRegistrationInquiryLink(pkg.name)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold transition-colors ${
-                          isFeatured
-                            ? "bg-[#35386E] text-[#F7F6FC] hover:bg-[#484A7A]"
-                            : "bg-[#FAF9FD] text-[#2B2D5C] border border-[#C5C2DF] hover:bg-[#E7E3F2]"
-                        }`}
-                      >
-                        <MessageCircle className="h-4 w-4 text-[#27734D]" />
-                        <span>اسأل عن المواعيد</span>
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
 
@@ -499,7 +468,7 @@ export default async function HomePage() {
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-center text-[#2B2D5C]">
               الأسئلة الشائعة
             </h2>
-            <FaqAccordion />
+            <FaqAccordion packages={packages} />
           </div>
         </section>
       </main>

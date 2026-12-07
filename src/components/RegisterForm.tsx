@@ -162,6 +162,11 @@ export function RegisterForm({
         <label className="block font-display text-sm font-bold text-[#2B2D5C]">
           الصف الدراسي
         </label>
+        {packages.length === 0 ? (
+          <div className="rounded-2xl bg-[#EEEAF5] p-4 text-xs font-semibold text-[#484A7A] border border-[#C5C2DF]">
+            لا توجد صفوف متاحة للتسجيل حالياً. يمكنك التواصل معنا مباشرة عبر واتساب أدناه.
+          </div>
+        ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {packages.map((pkg) => {
             const active = pkg.id === selectedPkgId;
@@ -208,6 +213,7 @@ export function RegisterForm({
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Student Name */}

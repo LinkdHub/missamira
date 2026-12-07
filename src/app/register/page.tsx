@@ -2,51 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { RegisterForm } from "@/components/RegisterForm";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import type { PackageRow } from "@/types/database";
+import { getActivePackages } from "@/lib/packages";
 
 export const dynamic = "force-dynamic";
-
-const FALLBACK_PACKAGES: PackageRow[] = [
-  {
-    id: "11111111-1111-4111-8111-111111111101",
-    name: "الصف السادس الابتدائي",
-    subtitle: "تأسيس وبناء الفهم",
-    monthly_price: 350,
-    sessions_per_week: 3,
-    features: ["حصص أسبوعية منتظمة", "شرح ومراجعة"],
-    is_active: true,
-    sort_order: 1,
-    created_at: "",
-  },
-  {
-    id: "11111111-1111-4111-8111-111111111102",
-    name: "الصف الثالث الإعدادي",
-    subtitle: "تأهيل شامل ومكثف",
-    monthly_price: 500,
-    sessions_per_week: 3,
-    features: ["حصص أسبوعية منتظمة", "شرح ومراجعة"],
-    is_active: true,
-    sort_order: 2,
-    created_at: "",
-  },
-];
-
-async function getPackages(): Promise<PackageRow[]> {
-  if (!isSupabaseConfigured()) return FALLBACK_PACKAGES;
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("packages")
-      .select("*")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
-    if (error || !data || data.length === 0) return FALLBACK_PACKAGES;
-    return data as PackageRow[];
-  } catch {
-    return FALLBACK_PACKAGES;
-  }
-}
 
 export default async function RegisterPage({
   searchParams,
@@ -54,7 +12,7 @@ export default async function RegisterPage({
   searchParams: Promise<{ package?: string }>;
 }) {
   const params = await searchParams;
-  const packages = await getPackages();
+  const packages = await getActivePackages();
 
   return (
     <div className="min-h-screen bg-[#D8D3E6] text-[#2B2D5C] flex flex-col">

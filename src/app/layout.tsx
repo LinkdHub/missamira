@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   title: "ميس أميرة | تكنولوجيا وذكاء اصطناعي",
   description:
     "مع ميس أميرة، هنتعلم التكنولوجيا والذكاء الاصطناعي بطريقة مبسطة وممتعة للصف السادس الابتدائي والصف الثالث الإعدادي.",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({

@@ -42,7 +42,7 @@ export function PaymentFormClient({
   const selectedStudent = students.find((s) => s.id === studentId);
 
   const [amount, setAmount] = useState<string>(
-    String(selectedStudent?.locked_monthly_price ?? 350)
+    selectedStudent ? String(selectedStudent.locked_monthly_price) : ""
   );
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [notes, setNotes] = useState("");
